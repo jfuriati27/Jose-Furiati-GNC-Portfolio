@@ -1,32 +1,78 @@
-# Sunspear | Apogee Control and State Estimation
+# Sunspear | Model Predictive Control and State Estimation
 
-[Back to portfolio](../README.md)
+Sunspear is a collaborative student rocketry project aimed at reaching a target apogee of 9 km through active airbrake control.
 
-Sunspear is a student rocketry project with a **9 km target apogee**. The airbrakes work used simulation to study how drag modulation during coast could bring the predicted apogee closer to that target. The estimation work examined how a Kalman filter could supply flight-state estimates for the controller.
+## Project overview
 
-## My contribution
+- Rocket dynamics modelling and simulation in MATLAB.
+- Kalman filtering for state estimation.
+- Model Predictive Control (MPC) for airbrake actuation.
+- Translation of the MPC algorithm from MATLAB to C.
+- Software-in-the-Loop (SIL) validation using MATLAB, MEX and OSQP.
 
-- Developed and evaluated a MATLAB model predictive control (MPC) prototype for airbrake deployment.
-- Translated the MPC block into C for flight-software integration and worked on desktop validation against the MATLAB model.
-- Worked on Kalman-filter simulations for flight-state estimation, including altitude and the vehicle's attitude-related states in the broader estimator work.
+## My contributions
 
-## Technical approach
+- Collaborative development of the Kalman filter.
+- Porting the MPC controller from MATLAB to C.
+- Implementation and integration of constrained optimisation solver interfaces.
+- Integration of the C controller into MATLAB through a MEX interface.
+- Closed-loop simulation and validation of the C implementation against the MATLAB reference trajectory.
 
-The MATLAB prototypes use a flight model to predict the response to airbrake deployment. The controller updates its prediction from the estimated state and selects a command that trades apogee error against control effort and actuator constraints. The C port includes desktop test harnesses and a variant with a generated OSQP solver.
+## Source code
 
-## Evaluation
+### MATLAB — Rocket dynamics and Kalman filter
 
-The MATLAB/C harnesses exercise the controller with simulated measurements. They include a coast-phase comparison against a MATLAB reference and a separate test using synthetic inputs. The 9 km figure is the design target. Results from these harnesses describe simulation and desktop validation.
+[Download MATLAB source code](Sunspear.zip)
 
-## Where to start
+Includes:
 
-The paths below are relative to the extracted `Sunspear/` directory.
+- `Kalman.m` — Kalman filter implementation.
+- `Rocket.m` — Rocket dynamics model.
+- `compute_dynamics.m` — Dynamic equations.
+- `main.m` — Reference trajectory simulation.
+- `prot_1.m` — Simulation and estimation prototype.
+- Flight, aerodynamic and atmospheric data.
 
-| Location | Contents |
-| --- | --- |
-| `Airbrakes-Sunspear-algorithms-/Control Algorithms/Control/` | MATLAB controller studies and the original project report |
-| `Airbrakes-Sunspear-algorithms-/Control Algorithms/State_Estim/` | Kalman-filter studies and project notes |
-| `MPC/matlab_test/README.md` | Original instructions for the MATLAB/MEX desktop test harness |
-| `C/` and `MPC/` | C prototypes and solver variants |
+### C — MPC and SIL validation
 
-The original algorithm archive identifies its contents as property of the Sunspear project. This page presents my contribution to that team effort.
+[Download MPC source code](Sunspear_MPC_Source.zip)
+
+Includes:
+
+- MPC controller, prediction model, cost function and constraints.
+- Quadratic programming solver interfaces.
+- OSQP solver generation script.
+- MATLAB MEX interface and compilation script.
+- Closed-loop MATLAB validation harness.
+
+## Software-in-the-Loop architecture
+
+```text
+Rocket simulation
+       ↓
+Simulated measurements
+       ↓
+Kalman filter
+       ↓
+Estimated state
+       ↓
+C MPC controller (MEX + OSQP)
+       ↓
+Airbrake command
+       ↓
+Rocket simulation
+```
+
+## Contributors
+
+- Alberto Fernández-Acero Campoamor — MATLAB MPC development.
+- Pablo Rodríguez de Frutos — Collaborative Kalman filter development.
+- José Furiati — Collaborative Kalman filter development, MPC implementation in C and SIL validation.
+
+## Reproducibility
+
+The repository provides selected original project source files for technical review.
+
+The original standalone MATLAB MPC, additional development-stage MATLAB dependencies and generated OSQP sources are not included. The complete SIL validation therefore requires the original project environment.
+
+This work represents simulation-level development and validation, not flight-qualified software.
